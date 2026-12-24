@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PumpRadar: el radar de las monedas que despegan</title>
+<meta name="claude:search" content="Web de PumpRadar, un escáner de criptomonedas que vigila varios exchanges y avisa de subidas con volumen anormal. Tiene un radar animado, conexión de wallet Solana y un panel de alertas en vivo solo para quienes tienen el token. Parecida a una landing de memecoin con acceso para holders.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F4F3FF;--panel:#FFFFFF;--ink:#16143B;--mute:#5E5C86;--line:#D9D6F5;--v:#5B3FFF;--onv:#FFFFFF;--a:#C77700;--ok:#0A7C54;--bad:#C62828;
+--disp:"Unbounded","Trebuchet MS",sans-serif;--body:"Manrope","Segoe UI",system-ui,sans-serif;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0B0A1F;--panel:#15133A;--ink:#ECEAFF;--mute:#A09DD0;--line:#2B2870;--v:#8B73FF;--onv:#0B0A1F;--a:#FFB547;--ok:#47D6A0;--bad:#FF8A80;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0B0A1F;--panel:#15133A;--ink:#ECEAFF;--mute:#A09DD0;--line:#2B2870;--v:#8B73FF;--onv:#0B0A1F;--a:#FFB547;--ok:#47D6A0;--bad:#FF8A80;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1.0625rem/1.65 var(--body)}
+.wrap{max-width:66rem;margin:0 auto;padding:0 1.25rem}
+h1,h2,h3{font-family:var(--disp);font-weight:700;margin:0;letter-spacing:-.02em;line-height:1.12}
+h1{font-size:clamp(2.1rem,6.4vw,3.9rem)}
+h2{font-size:clamp(1.4rem,3.4vw,2rem);margin-bottom:.9rem}
+h3{font-size:1.1rem;margin-bottom:.4rem}
+p{margin:.6rem 0;max-width:38rem}
+a{color:var(--v)}
+section{padding:3.5rem 0}
+header.top{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:1.1rem 0}
+.brand{font:700 1.15rem var(--disp);display:flex;align-items:center;gap:.6rem}
+.brand i{width:1.1rem;height:1.1rem;border-radius:50%;border:2px solid var(--v);position:relative;display:inline-block}
+.brand i::after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--v)}
+.btn{font:700 .98rem var(--body);padding:.75rem 1.25rem;border-radius:999px;border:2px solid var(--ink);background:transparent;color:var(--ink);text-decoration:none;cursor:pointer;display:inline-block}
+.btn.main{background:var(--v);border-color:var(--v);color:var(--onv)}
+.btn[aria-disabled="true"]{opacity:.5;pointer-events:none}
+.btn:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+.hero{display:grid;gap:2.5rem;align-items:center;padding:2rem 0 3rem}
+@media(min-width:52rem){.hero{grid-template-columns:1.15fr .85fr}}
+.hero p.lead{font-size:1.2rem;color:var(--mute)}
+.btns{display:flex;flex-wrap:wrap;gap:.7rem;margin-top:1.6rem}
+.radar{position:relative;width:100%;max-width:26rem;aspect-ratio:1;margin:0 auto;border-radius:50%;background:var(--panel);box-shadow:0 0 0 1px var(--line),0 24px 60px -24px color-mix(in srgb,var(--v) 55%,transparent);overflow:hidden}
+.radar svg{position:absolute;inset:0;width:100%;height:100%}
+.radar circle,.radar line{fill:none;stroke:var(--line);stroke-width:1}
+.sweep{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 285deg,color-mix(in srgb,var(--v) 50%,transparent) 360deg);animation:spin 5s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.blip{position:absolute;width:.8rem;height:.8rem;border-radius:50%;background:var(--a);left:var(--x);top:var(--y);animation:blip 5s linear infinite;animation-delay:var(--d);opacity:0}
+@keyframes blip{0%{opacity:1;transform:scale(1.5)}30%{opacity:.8;transform:scale(1)}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.sweep{animation:none}.blip{animation:none;opacity:.9}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:1.2rem;padding:1.5rem}
+#gatebody{min-height:12rem}
+.lock{display:grid;gap:.4rem;justify-items:start}
+.lock .ico{width:2.4rem;height:2.4rem;border-radius:50%;background:var(--v);color:var(--onv);display:grid;place-items:center;font-weight:700}
+.bar{display:flex;flex-wrap:wrap;gap:.5rem 1.5rem;justify-content:space-between;color:var(--mute);font-size:.92rem;margin-bottom:1rem}
+.bar b{color:var(--ok)}
+.alerts{display:grid;gap:.5rem;margin:0;padding:0;list-style:none}
+.alerts li{display:grid;grid-template-columns:1fr auto;gap:.2rem 1rem;padding:.7rem .9rem;border:1px solid var(--line);border-radius:.8rem}
+.alerts .sym{font-weight:700}
+.alerts .up{color:var(--ok);font-weight:700;text-align:right}
+.alerts .sub{color:var(--mute);font-size:.9rem}
+.tools{margin-top:1.6rem;padding-top:1.4rem;border-top:1px solid var(--line);display:grid;gap:1.4rem}
+@media(min-width:44rem){.tools{grid-template-columns:1fr 1fr}}
+.f{display:grid;gap:.3rem;margin-bottom:.8rem;font-weight:600;font-size:.95rem}
+.f input[type=number]{font:inherit;padding:.55rem .7rem;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:.6rem;width:100%}
+.f input[type=range]{accent-color:var(--v);width:100%}
+.res{list-style:none;padding:0;margin:0}
+.res li{display:flex;gap:.6rem;padding:.4rem 0;border-bottom:1px dashed var(--line)}
+.res .t{font-weight:700;min-width:4.2rem}.ok{color:var(--ok)}.no{color:var(--bad)}
+.verdict{margin-top:.9rem;padding:.8rem 1rem;border-radius:.8rem;border:2px solid var(--line);font:700 .95rem var(--disp)}
+.verdict.on{background:var(--v);border-color:var(--v);color:var(--onv)}
+.grid3{display:grid;gap:1rem}
+@media(min-width:48rem){.grid3{grid-template-columns:repeat(3,1fr)}}
+.grid3 .card p{color:var(--mute);margin:0}
+.ex{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1rem}
+.ex span{background:var(--panel);border:1px solid var(--line);padding:.4rem 1rem;border-radius:999px;font-weight:600}
+.ca{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin:1rem 0}
+.ca code{flex:1 1 16rem;padding:.8rem 1rem;background:var(--panel);border:1px solid var(--line);border-radius:.8rem;word-break:break-all}
+.risk{border-left:4px solid var(--a);padding:.2rem 0 .2rem 1.2rem}
+.risk li{margin:.4rem 0}
+footer{padding:2rem 0 3rem;color:var(--mute);font-size:.9rem;border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+<span class="brand"><i></i><span class="bn">PumpRadar</span></span>
+<button class="btn" id="connect" type="button">Conectar wallet</button>
+</header>
+
+<div class="hero">
+<div>
+<h1>El radar de las monedas que despegan.</h1>
+<p class="lead">Vigila ocho exchanges a la vez y avisa cuando una moneda pequeña sube con un volumen fuera de lo normal. El panel en vivo es solo para quienes tienen <b>$<span class="tk">RADAR</span></b>.</p>
+<div class="btns">
+<a class="btn main" href="#panel">Entrar al panel</a>
+<a class="btn" id="buy" href="#token" aria-disabled="true">Comprar en pump.fun</a>
+</div>
+</div>
+<div class="radar" role="img" aria-label="Radar animado con puntos que aparecen al pasar el barrido">
+<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="48"/><circle cx="50" cy="50" r="34"/><circle cx="50" cy="50" r="20"/><circle cx="50" cy="50" r="7"/><line x1="50" y1="2" x2="50" y2="98"/><line x1="2" y1="50" x2="98" y2="50"/></svg>
+<div class="sweep"></div>
+<span class="blip" style="--x:68%;--y:24%;--d:.4s"></span>
+<span class="blip" style="--x:78%;--y:58%;--d:1.6s"></span>
+<span class="blip" style="--x:30%;--y:70%;--d:3s"></span>
+<span class="blip" style="--x:24%;--y:34%;--d:4.2s"></span>
+</div>
+</div>
+
+<section id="panel">
+<h2>Panel para holders</h2>
+<p>Conecta tu wallet de Solana y firma un mensaje gratuito. Si tienes el mínimo de tokens, se abre el panel con las alertas en vivo.</p>
+<div class="card" id="gate"><div id="gatebody"></div></div>
+</section>
+
+<section>
+<h2>Cómo funciona</h2>
+<div class="grid3">
+<div class="card"><h3>Escanea</h3><p>Consulta cada pocos segundos todos los pares /USDT de Binance, OKX, Bybit, Gate, MEXC, HTX, KuCoin y Bitget.</p></div>
+<div class="card"><h3>Filtra</h3><p>Exige a la vez subida rápida, volumen anormal y poco recorrido previo. Descarta spreads enormes y monedas sin liquidez.</p></div>
+<div class="card"><h3>Avisa</h3><p>Manda la alerta y guarda qué pasó 5, 15 y 30 minutos después, para que compruebes con datos si te sirve.</p></div>
+</div>
+<div class="ex"><span>Binance</span><span>OKX</span><span>Bybit</span><span>Gate</span><span>MEXC</span><span>HTX</span><span>KuCoin</span><span>Bitget</span></div>
+</section>
+
+<section id="token">
+<h2>El token $<span class="tk">RADAR</span></h2>
+<p id="tokmsg">El contrato aún no está publicado. Cuando exista, aparecerá aquí.</p>
+<div class="ca" id="ca" hidden><code id="cacode"></code><button class="btn" id="copy" type="button">Copiar contrato</button></div>
+<div class="btns" id="social"></div>
+</section>
+
+<section id="riesgos">
+<h2>Riesgos, sin rodeos</h2>
+<ul class="risk">
+<li>El token es un memecoin: puede perder todo su valor y no da derechos ni rendimientos.</li>
+<li>Las alertas no son predicciones ni garantías. Muchas llegan tarde y operar monedas pequeñas puede costarte todo lo invertido.</li>
+<li>Nada de esta web es asesoramiento financiero. Invierte solo lo que puedas permitirte perder.</li>
+</ul>
+</section>
+
+<footer>© <span id="yr"></span> <span class="bn">PumpRadar</span>. Proyecto independiente, sin relación con los exchanges mencionados.</footer>
+</div>
+
+<script>
+// Rellena esto. Lo que dejes vacío no se muestra.
+// backend = dirección HTTPS de gate_server.py, sin barra final.
+const CONFIG={name:"PumpRadar",ticker:"RADAR",mint:"",minTokens:100000,backend:"",x:"",telegram:"",github:""};
+
+const $=id=>document.getElementById(id);
+const fmt=n=>Number(n).toLocaleString("es-ES",{maximumFractionDigits:0});
+const short=w=>w.slice(0,4)+"…"+w.slice(-4);
+const store={get(k){try{return sessionStorage.getItem(k)}catch(e){return null}},set(k,v){try{sessionStorage.setItem(k,v)}catch(e){}}};
+document.title=CONFIG.name+": el radar de las monedas que despegan";
+document.querySelectorAll(".bn").forEach(e=>e.textContent=CONFIG.name);
+document.querySelectorAll(".tk").forEach(e=>e.textContent=CONFIG.ticker);
+$("yr").textContent=new Date().getFullYear();
+
+const buyUrl=CONFIG.mint?"https://pump.fun/coin/"+encodeURIComponent(CONFIG.mint):"";
+if(CONFIG.mint){
+  const b=$("buy");b.href=buyUrl;b.target="_blank";b.rel="noopener";b.removeAttribute("aria-disabled");
+  $("tokmsg").textContent="Contrato oficial. Compruébalo siempre antes de comprar: circulan copias falsas.";
+  $("cacode").textContent=CONFIG.mint;$("ca").hidden=false;
+  $("copy").onclick=()=>{
+    const done=()=>{$("copy").textContent="Copiado";setTimeout(()=>$("copy").textContent="Copiar contrato",1800)};
+    const fb=()=>{const t=document.createElement("textarea");t.value=CONFIG.mint;document.body.appendChild(t);t.select();try{document.execCommand("copy");done()}catch(e){}t.remove()};
+    try{navigator.clipboard.writeText(CONFIG.mint).then(done,fb)}catch(e){fb()}
+  };
+}
+[["X",CONFIG.x],["Telegram",CONFIG.telegram],["GitHub",CONFIG.github]].forEach(([n,u])=>{
+  if(!u)return;const a=document.createElement("a");a.className="btn";a.href=u;a.target="_blank";a.rel="noopener";a.textContent=n;$("social").appendChild(a);
+});
+
+/* ---------- Estado del panel ---------- */
+let wallet=null,provider=null,token=null,timer=null;
+
+function show(title,text,actions){
+  clearInterval(timer);
+  const g=$("gatebody");g.replaceChildren();
+  const box=document.createElement("div");box.className="lock";
+  box.innerHTML='<div class="ico">&#9679;</div><h3></h3><p></p>';
+  box.querySelector("h3").textContent=title;box.querySelector("p").textContent=text;
+  const row=document.createElement("div");row.className="btns";
+  (actions||[]).forEach(([label,act,main])=>{
+    const el=typeof act==="string"?document.createElement("a"):document.createElement("button");
+    el.className="btn"+(main?" main":"");el.textContent=label;
+    if(typeof act==="string"){el.href=act;el.target="_blank";el.rel="noopener"}else{el.type="button";el.onclick=act}
+    row.appendChild(el);
+  });
+  box.appendChild(row);g.appendChild(box);
+}
+const buyAction=()=>buyUrl?[["Comprar $"+CONFIG.ticker,buyUrl,true]]:[];
+function lockedIntro(){show("Panel bloqueado","Conecta tu wallet para comprobar si tienes $"+CONFIG.ticker+".",[["Conectar wallet",connect,true],...buyAction()])}
+
+async function connect(){
+  provider=window.phantom&&window.phantom.solana||window.solflare||window.solana;
+  if(!provider){
+    const link="https://phantom.app/ul/browse/"+encodeURIComponent(location.href)+"?ref="+encodeURIComponent(location.origin);
+    show("No encuentro una wallet","Abre esta página desde el navegador integrado de Phantom o Solflare, o instala su extensión en el ordenador.",[["Abrir en Phantom",link,true]]);
+    return;
+  }
+  try{
+    const r=await provider.connect();
+    wallet=(r&&r.publicKey?r.publicKey:provider.publicKey).toString();
+    $("connect").textContent=short(wallet);
+    authenticate();
+  }catch(e){show("Conexión cancelada","No se conectó la wallet.",[["Intentar de nuevo",connect,true]])}
+}
+
+async function authenticate(){
+  if(!CONFIG.backend){show("Servidor sin configurar","Falta indicar la dirección del servidor de acceso en CONFIG.backend.");return}
+  show("Verificando","Firma el mensaje en tu wallet. No cuesta nada ni da acceso a tus fondos.");
+  try{
+    const n=await(await fetch(CONFIG.backend+"/nonce?wallet="+encodeURIComponent(wallet))).json();
+    const s=await provider.signMessage(new TextEncoder().encode(n.message),"utf8");
+    const sig=btoa(String.fromCharCode(...s.signature));
+    const r=await fetch(CONFIG.backend+"/verify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({wallet,nonce:n.nonce,ts:n.ts,mac:n.mac,signature:sig})});
+    const d=await r.json();
+    if(r.status===403){show("Te faltan tokens","Tienes "+fmt(d.balance)+" $"+CONFIG.ticker+" y el mínimo es "+fmt(d.min)+".",[...buyAction(),["Volver a comprobar",authenticate,false]]);return}
+    if(!r.ok)throw new Error(d.error||"error");
+    token=d.token;dash(d.balance);
+  }catch(e){show("No se pudo verificar","Rechazaste la firma o el servidor no responde. Inténtalo de nuevo.",[["Reintentar",authenticate,true]])}
+}
+
+/* ---------- Panel de holders ---------- */
+const R={chg5:3,ratio:5,qvMin:30000,qvMax:30000000,chg24:40,spread:1.5};
+function dash(balance){
+  const g=$("gatebody");
+  g.innerHTML=`<div class="bar"><span><b>Acceso concedido</b> · ${short(wallet)}</span><span>${fmt(balance)} $${CONFIG.ticker}</span></div>
+  <h3>Alertas en vivo</h3><ul class="alerts" id="feed"></ul>
+  <div class="tools"><div>
+  <h3>Probador de reglas</h3>
+  <label class="f">Subida en 5 min: <output id="o1">4</output>%<input type="range" id="chg5" min="0" max="20" step="0.5" value="4"></label>
+  <label class="f">Volumen frente a lo normal: <output id="o2">6</output>x<input type="range" id="ratio" min="1" max="30" step="0.5" value="6"></label>
+  <label class="f">Volumen 24h (USDT)<input type="number" id="qv" value="250000" min="0"></label>
+  <label class="f">Cambio en 24h (%)<input type="number" id="chg24" value="12" step="0.5"></label>
+  <label class="f">Spread (%)<input type="number" id="spread" value="0.4" step="0.1" min="0"></label>
+  </div><div><h3>Resultado</h3><ul class="res" id="res"></ul><div class="verdict" id="verdict"></div></div></div>`;
+  ["chg5","ratio","qv","chg24","spread"].forEach(i=>$(i).addEventListener("input",rules));
+  rules();refresh();timer=setInterval(refresh,10000);
+}
+function rules(){
+  const v={chg5:+$("chg5").value,ratio:+$("ratio").value,qv:+$("qv").value,chg24:+$("chg24").value,spread:+$("spread").value};
+  $("o1").textContent=v.chg5;$("o2").textContent=v.ratio;
+  const L=[["Subida 5 min",v.chg5>=R.chg5,"mínimo "+R.chg5+"%"],["Volumen",v.ratio>=R.ratio,"mínimo "+R.ratio+"x lo normal"],
+  ["Tamaño",v.qv>=R.qvMin&&v.qv<=R.qvMax,"entre "+fmt(R.qvMin)+" y "+fmt(R.qvMax)+" USDT"],["Ya subida",v.chg24<=R.chg24,"máximo "+R.chg24+"% en 24h"],["Spread",v.spread<=R.spread,"máximo "+R.spread+"%"]];
+  $("res").innerHTML=L.map(([t,ok,d])=>`<li><span class="t ${ok?"ok":"no"}">${ok?"Cumple":"Falla"}</span><span><b>${t}</b>: ${d}</span></li>`).join("");
+  const all=L.every(r=>r[1]),vd=$("verdict");vd.className="verdict"+(all?" on":"");
+  vd.textContent=all?"Esta moneda dispararía la alerta":"No saltaría: "+L.filter(r=>!r[1]).length+" regla(s) sin cumplir";
+}
+async function refresh(){
+  try{
+    const r=await fetch(CONFIG.backend+"/alerts",{headers:{Authorization:"Bearer "+token}});
+    if(r.status===401){show("Sesión caducada","Vuelve a verificar tu wallet para seguir.",[["Verificar",authenticate,true]]);return}
+    const list=await r.json(),ul=$("feed");ul.replaceChildren();
+    if(!list.length){const li=document.createElement("li");li.textContent="Aún no hay alertas. El escáner solo avisa cuando se cumplen todas las reglas.";ul.appendChild(li);return}
+    list.forEach(a=>{
+      const li=document.createElement("li");
+      const l=document.createElement("div"),rt=document.createElement("div"),sub=document.createElement("div"),sub2=document.createElement("div");
+      l.className="sym";l.textContent=a.symbol+" · "+a.exchange;
+      rt.className="up";rt.textContent="+"+a.chg5m.toFixed(1)+"%";
+      sub.className="sub";sub.textContent="Precio "+a.price+" · volumen "+a.vol_ratio.toFixed(1)+"x";
+      sub2.className="sub";sub2.style.textAlign="right";sub2.textContent=new Date(a.ts*1000).toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"});
+      li.append(l,rt,sub,sub2);ul.appendChild(li);
+    });
+  }catch(e){}
+}
+
+$("connect").onclick=connect;
+lockedIntro();
+</script>
+</body>
+</html>
